@@ -1,5 +1,4 @@
 import './Footer.css';
-import '../index.css'
 import logo from '../assets/Brandmark_green.svg'
 function Footer() {
     return (
@@ -19,6 +18,10 @@ function Footer() {
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Find Jobs</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Companies</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Career Advice</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">For Job Seekers</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Find Jobs</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Companies</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Career Advice</a></li>
                             </ul>
                         </div>
                         <div className="col-lg-3 col-md-6 col-sm-12">
@@ -27,6 +30,10 @@ function Footer() {
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Post a Job</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Talent Solutions</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Pricing</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">For Employers</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Post a Job</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Talent Solutions</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Pricing</a></li>
                             </ul>
                         </div>
                         <div className="col-lg-3 col-md-6 col-sm-12">
@@ -35,6 +42,10 @@ function Footer() {
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">About Us</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Blog</a></li>
                                 <li className='my-3'><a href="" className="text-decoration-none text-footer">Contact</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Company</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">About Us</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Blog</a></li>
+                                <li className='my-3'><a href="#" className="text-decoration-none text-footer">Contact</a></li>
                             </ul>
                         </div>
                     </div>
