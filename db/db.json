@@ -1,49 +1,49 @@
 {
   "categories": [
     {
-      "id": "1",
+      "id": 1,
       "name": "Technology",
       "icon": "monitor",
       "jobsCount": 10
     },
     {
-      "id": "2",
+      "id": 2,
       "name": "Marketing",
       "icon": "megaphone",
       "jobsCount": 3
     },
     {
-      "id": "3",
+      "id": 3,
       "name": "Design",
       "icon": "palette",
       "jobsCount": 4
     },
     {
-      "id": "4",
+      "id": 4,
       "name": "Sales",
       "icon": "trending-up",
       "jobsCount": 2
     },
     {
-      "id": "5",
+      "id": 5,
       "name": "Finance",
       "icon": "landmark",
       "jobsCount": 2
     },
     {
-      "id": "6",
+      "id": 6,
       "name": "Healthcare",
       "icon": "heart-pulse",
       "jobsCount": 1
     },
     {
-      "id": "7",
+      "id": 7,
       "name": "Education",
       "icon": "graduation-cap",
       "jobsCount": 1
     },
     {
-      "id": "8",
+      "id": 8,
       "name": "Customer Service",
       "icon": "headset",
       "jobsCount": 1
@@ -51,7 +51,7 @@
   ],
   "companies": [
     {
-      "id": "1",
+      "id": 1,
       "name": "Google",
       "logo": "https://www.google.com/s2/favicons?domain=google.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -74,7 +74,7 @@
       }
     },
     {
-      "id": "2",
+      "id": 2,
       "name": "Microsoft",
       "logo": "https://www.google.com/s2/favicons?domain=microsoft.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -97,7 +97,7 @@
       }
     },
     {
-      "id": "3",
+      "id": 3,
       "name": "Amazon",
       "logo": "https://www.google.com/s2/favicons?domain=amazon.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -120,7 +120,7 @@
       }
     },
     {
-      "id": "4",
+      "id": 4,
       "name": "Meta",
       "logo": "https://www.google.com/s2/favicons?domain=meta.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -143,7 +143,7 @@
       }
     },
     {
-      "id": "5",
+      "id": 5,
       "name": "Spotify",
       "logo": "https://www.google.com/s2/favicons?domain=spotify.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "6",
+      "id": 6,
       "name": "Netflix",
       "logo": "https://www.google.com/s2/favicons?domain=netflix.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -189,7 +189,7 @@
       }
     },
     {
-      "id": "7",
+      "id": 7,
       "name": "Vodafone Egypt",
       "logo": "https://www.google.com/s2/favicons?domain=vodafone.com.eg&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -212,7 +212,7 @@
       }
     },
     {
-      "id": "8",
+      "id": 8,
       "name": "Fawry",
       "logo": "https://www.google.com/s2/favicons?domain=fawry.com&sz=128",
       "cover": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600",
@@ -237,7 +237,7 @@
   ],
   "jobs": [
     {
-      "id": "1",
+      "id": 1,
       "title": "Frontend Developer",
       "companyId": 1,
       "company": "Google",
@@ -282,7 +282,7 @@
       ]
     },
     {
-      "id": "2",
+      "id": 2,
       "title": "Product Designer",
       "companyId": 1,
       "company": "Google",
@@ -326,7 +326,7 @@
       ]
     },
     {
-      "id": "3",
+      "id": 3,
       "title": "Cloud Solutions Engineer",
       "companyId": 1,
       "company": "Google",
@@ -371,7 +371,7 @@
       ]
     },
     {
-      "id": "4",
+      "id": 4,
       "title": "UI/UX Designer",
       "companyId": 2,
       "company": "Microsoft",
@@ -415,7 +415,7 @@
       ]
     },
     {
-      "id": "5",
+      "id": 5,
       "title": "Software Engineer",
       "companyId": 2,
       "company": "Microsoft",
@@ -460,7 +460,7 @@
       ]
     },
     {
-      "id": "6",
+      "id": 6,
       "title": "Backend Developer",
       "companyId": 3,
       "company": "Amazon",
@@ -505,7 +505,7 @@
       ]
     },
     {
-      "id": "7",
+      "id": 7,
       "title": "Operations Analyst",
       "companyId": 3,
       "company": "Amazon",
@@ -549,7 +549,7 @@
       ]
     },
     {
-      "id": "8",
+      "id": 8,
       "title": "React Developer",
       "companyId": 4,
       "company": "Meta",
@@ -594,7 +594,7 @@
       ]
     },
     {
-      "id": "9",
+      "id": 9,
       "title": "Data Scientist",
       "companyId": 4,
       "company": "Meta",
@@ -639,7 +639,7 @@
       ]
     },
     {
-      "id": "10",
+      "id": 10,
       "title": "Marketing Intern",
       "companyId": 5,
       "company": "Spotify",
@@ -683,7 +683,7 @@
       ]
     },
     {
-      "id": "11",
+      "id": 11,
       "title": "Content Marketing Specialist",
       "companyId": 5,
       "company": "Spotify",
@@ -727,7 +727,7 @@
       ]
     },
     {
-      "id": "12",
+      "id": 12,
       "title": "Product Designer",
       "companyId": 6,
       "company": "Netflix",
@@ -771,7 +771,7 @@
       ]
     },
     {
-      "id": "13",
+      "id": 13,
       "title": "Customer Support Agent",
       "companyId": 7,
       "company": "Vodafone Egypt",
@@ -815,7 +815,7 @@
       ]
     },
     {
-      "id": "14",
+      "id": 14,
       "title": "Digital Marketing Specialist",
       "companyId": 7,
       "company": "Vodafone Egypt",
@@ -859,7 +859,7 @@
       ]
     },
     {
-      "id": "15",
+      "id": 15,
       "title": "Sales Executive",
       "companyId": 7,
       "company": "Vodafone Egypt",
@@ -903,7 +903,7 @@
       ]
     },
     {
-      "id": "16",
+      "id": 16,
       "title": "Data Analyst",
       "companyId": 8,
       "company": "Fawry",
@@ -948,7 +948,7 @@
       ]
     },
     {
-      "id": "17",
+      "id": 17,
       "title": "Financial Analyst",
       "companyId": 8,
       "company": "Fawry",
@@ -992,7 +992,7 @@
       ]
     },
     {
-      "id": "18",
+      "id": 18,
       "title": "Mobile Developer (Flutter)",
       "companyId": 8,
       "company": "Fawry",
@@ -1037,7 +1037,7 @@
       ]
     },
     {
-      "id": "19",
+      "id": 19,
       "title": "QA Engineer",
       "companyId": 2,
       "company": "Microsoft",
@@ -1081,7 +1081,7 @@
       ]
     },
     {
-      "id": "20",
+      "id": 20,
       "title": "High School Computer Science Teacher",
       "companyId": 5,
       "company": "Spotify",
@@ -1125,7 +1125,7 @@
       ]
     },
     {
-      "id": "21",
+      "id": 21,
       "title": "Healthcare Data Coordinator",
       "companyId": 3,
       "company": "Amazon",
@@ -1169,7 +1169,7 @@
       ]
     },
     {
-      "id": "22",
+      "id": 22,
       "title": "DevOps Engineer",
       "companyId": 1,
       "company": "Google",
@@ -1214,7 +1214,7 @@
       ]
     },
     {
-      "id": "23",
+      "id": 23,
       "title": "Account Manager",
       "companyId": 6,
       "company": "Netflix",
@@ -1258,7 +1258,7 @@
       ]
     },
     {
-      "id": "24",
+      "id": 24,
       "title": "UX Research Intern",
       "companyId": 4,
       "company": "Meta",
@@ -1304,7 +1304,7 @@
   ],
   "users": [
     {
-      "id": "1",
+      "id": 1,
       "supabaseId": "replace-with-supabase-uid",
       "role": "candidate",
       "fullName": "Alex Morgan",
@@ -1356,83 +1356,66 @@
       }
     },
     {
-      "id": "2",
+      "id": 2,
       "supabaseId": "replace-with-supabase-uid-2",
       "role": "employer",
       "fullName": "Salma Nabil",
       "email": "salma@fawry.example",
       "companyId": 8,
       "companyName": "Fawry"
-    },
-    {
-      "supabaseId": "076018ef-7dcd-449b-876f-8866c180204b",
-      "role": "candidate",
-      "fullName": "YousefMohsen",
-      "email": "yoyomohsen1074@gmail.com",
-      "companyName": "",
-      "phone": "",
-      "location": "",
-      "headline": "",
-      "avatar": null,
-      "about": "",
-      "skills": [],
-      "experience": [],
-      "education": [],
-      "links": {},
-      "id": "R3A0KXUd_Jk"
     }
   ],
   "savedJobs": [
     {
-      "id": "2",
+      "id": 2,
       "userId": 1,
       "jobId": 4,
       "savedAt": "2026-11-20T10:00:00Z"
     },
     {
-      "id": "9",
+      "id": 9,
       "userId": 2,
       "jobId": 3,
       "savedAt": "2026-11-18T12:00:00Z"
     },
     {
-      "id": "8",
+      "id": 8,
       "userId": 1,
       "jobId": 22,
       "savedAt": "2026-11-17T09:00:00Z"
     },
     {
-      "id": "3",
+      "id": 3,
       "userId": 1,
       "jobId": 10,
       "savedAt": "2026-11-13T17:00:00Z"
     },
     {
-      "id": "7",
+      "id": 7,
       "userId": 1,
       "jobId": 16,
       "savedAt": "2026-11-08T21:00:00Z"
     },
     {
-      "id": "1",
+      "id": 1,
       "userId": 1,
       "jobId": 1,
       "savedAt": "2026-11-08T17:00:00Z"
     },
     {
-      "id": "6",
+      "id": 6,
       "userId": 1,
       "jobId": 12,
       "savedAt": "2026-11-08T17:00:00Z"
     },
     {
-      "id": "4",
+      "id": 4,
       "userId": 1,
       "jobId": 6,
       "savedAt": "2026-11-08T08:00:00Z"
     },
     {
-      "id": "5",
+      "id": 5,
       "userId": 1,
       "jobId": 8,
       "savedAt": "2026-10-31T04:00:00Z"
@@ -1440,7 +1423,7 @@
   ],
   "applications": [
     {
-      "id": "1",
+      "id": 1,
       "userId": 1,
       "jobId": 1,
       "status": "In Review",
@@ -1454,7 +1437,7 @@
       "interview": null
     },
     {
-      "id": "2",
+      "id": 2,
       "userId": 1,
       "jobId": 4,
       "status": "Interview",
@@ -1471,7 +1454,7 @@
       }
     },
     {
-      "id": "3",
+      "id": 3,
       "userId": 1,
       "jobId": 6,
       "status": "Applied",
@@ -1485,7 +1468,7 @@
       "interview": null
     },
     {
-      "id": "4",
+      "id": 4,
       "userId": 1,
       "jobId": 10,
       "status": "Applied",
@@ -1499,7 +1482,7 @@
       "interview": null
     },
     {
-      "id": "5",
+      "id": 5,
       "userId": 1,
       "jobId": 8,
       "status": "Not selected",
@@ -1513,7 +1496,7 @@
       "interview": null
     },
     {
-      "id": "6",
+      "id": 6,
       "userId": 1,
       "jobId": 12,
       "status": "Withdrawn",
@@ -1527,7 +1510,7 @@
       "interview": null
     },
     {
-      "id": "7",
+      "id": 7,
       "userId": 1,
       "jobId": 2,
       "status": "Applied",
@@ -1541,7 +1524,7 @@
       "interview": null
     },
     {
-      "id": "8",
+      "id": 8,
       "userId": 3,
       "jobId": 1,
       "status": "Shortlisted",
@@ -1554,6 +1537,5 @@
       "coverLetter": "",
       "interview": null
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }
