@@ -1,0 +1,5 @@
+.log-out:hover {
+    background-color: #f44336 !important;
+    color: white !important;
+    transition: background-color 0.3s ease !important;
+}

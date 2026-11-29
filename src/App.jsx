@@ -1,16 +1,17 @@
 import { Route, Routes } from "react-router-dom";
-import Layout from "./components/Layout";
-import Home from "./pages/Home";
-import ComingSoon from "./pages/ComingSoon";
-import SavedJobs from "./pages/SavedJobs.jsx";
-import MyApplications from "./pages/MyApplications.jsx";
-import EditProfile from "./pages/EditeProfile.jsx";
-import Jobs from "./pages/Jobs/Jobs";
-import JobDetails from "./pages/JobDetails/JobDetails";
-import Companies from "./pages/Companies";
-import CompanyDetails from "./pages/CompanyDetails";
-import LoginPage from "./pages/LoginPage";
-import SignUpPage from "./pages/SignUpPage";
+import Layout from "./components/layout/Layout";
+import Home from "./features/home/Home";
+import ComingSoon from "./features/content/ComingSoon";
+import SavedJobs from "./features/candidate/SavedJobs.jsx";
+import MyApplications from "./features/candidate/MyApplications.jsx";
+import EditProfile from "./features/candidate/EditProfile.jsx";
+import Jobs from "./features/jobs/Jobs";
+import JobDetails from "./features/jobs/JobDetails";
+import Companies from "./features/companies/Companies";
+import CompanyDetails from "./features/companies/CompanyDetails";
+import LoginPage from "./features/auth/LoginPage";
+import SignUpPage from "./features/auth/SignUpPage";
+import RequireAuth from "./components/layout/RequireAuth";
 
 function App() {
   return (
@@ -21,15 +22,20 @@ function App() {
         <Route path="jobs/:id" element={<JobDetails />} />
         <Route path="companies" element={<Companies />} />
         <Route path="companies/:id" element={<CompanyDetails />} />
+        <Route path="admin/post-job" element={<ComingSoon />} />
+        <Route path="about" element={<ComingSoon />} />
+        <Route path="career-advice" element={<ComingSoon />} />
+        <Route path="pricing" element={<ComingSoon />} />
+        <Route path="contact" element={<ComingSoon />} />
+        <Route path="*" element={<ComingSoon />} />
+      </Route>
+      <Route element={<RequireAuth />}>
         <Route path="saved-jobs" element={<SavedJobs />} />
         <Route path="my-applications" element={<MyApplications />} />
         <Route path="profile" element={<EditProfile />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="signup" element={<SignUpPage />} />
-        <Route path="admin/post-job" element={<ComingSoon />} />
-        <Route path="about" element={<ComingSoon />} />
-        <Route path="*" element={<ComingSoon />} />
       </Route>
+      <Route path="login" element={<LoginPage />} />
+      <Route path="signup" element={<SignUpPage />} />
     </Routes>
   );
 }

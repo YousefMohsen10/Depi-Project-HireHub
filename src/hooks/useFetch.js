@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getJSON } from "../api";
+import { getJSON } from "../services/http";
 
 export default function useFetch(path) {
   const [data, setData] = useState(null);

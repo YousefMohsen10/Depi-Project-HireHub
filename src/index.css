@@ -25,16 +25,17 @@ body {
   background-color: var(--hh-primary) !important;
 }
 
-.btn-main {
+.btn.btn-main {
   background-color: var(--hh-primary);
   color: #fff;
   font-weight: 600;
   border-radius: 8px;
-  border: none;
+  border: 1px solid var(--hh-primary);
 }
-.btn-main:hover,
-.btn-main:focus-visible {
+.btn.btn-main:hover,
+.btn.btn-main:focus-visible {
   background-color: var(--hh-primary-dark);
+  border-color: var(--hh-primary-dark);
   color: #fff;
 }
 
