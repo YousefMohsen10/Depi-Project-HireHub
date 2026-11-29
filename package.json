@@ -7,10 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "json-server --watch db/db.json --port 3001"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
+    "@supabase/supabase-js": "^2.119.2",
     "bootstrap": "^5.3.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
