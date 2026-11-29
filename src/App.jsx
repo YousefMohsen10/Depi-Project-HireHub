@@ -12,6 +12,10 @@ import CompanyDetails from "./features/companies/CompanyDetails";
 import LoginPage from "./features/auth/LoginPage";
 import SignUpPage from "./features/auth/SignUpPage";
 import RequireAuth from "./components/layout/RequireAuth";
+import RequireEmployer from "./components/layout/RequireEmployer";
+import AdminDashboard from "./features/admin/AdminDashboard";
+import PostJob from "./features/admin/PostJob";
+import Applicants from "./features/admin/Applicants";
 
 function App() {
   return (
@@ -22,18 +26,27 @@ function App() {
         <Route path="jobs/:id" element={<JobDetails />} />
         <Route path="companies" element={<Companies />} />
         <Route path="companies/:id" element={<CompanyDetails />} />
-        <Route path="admin/post-job" element={<ComingSoon />} />
         <Route path="about" element={<ComingSoon />} />
         <Route path="career-advice" element={<ComingSoon />} />
         <Route path="pricing" element={<ComingSoon />} />
         <Route path="contact" element={<ComingSoon />} />
         <Route path="*" element={<ComingSoon />} />
       </Route>
+
+      {/* Candidate-only routes */}
       <Route element={<RequireAuth />}>
         <Route path="saved-jobs" element={<SavedJobs />} />
         <Route path="my-applications" element={<MyApplications />} />
         <Route path="profile" element={<EditProfile />} />
       </Route>
+
+      {/* Employer / Admin routes */}
+      <Route element={<RequireEmployer />}>
+        <Route path="admin/dashboard" element={<AdminDashboard />} />
+        <Route path="admin/post-job" element={<PostJob />} />
+        <Route path="admin/applicants" element={<Applicants />} />
+      </Route>
+
       <Route path="login" element={<LoginPage />} />
       <Route path="signup" element={<SignUpPage />} />
     </Routes>

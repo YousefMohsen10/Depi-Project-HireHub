@@ -40,7 +40,7 @@ export default function LoginPage() {
       const returnTo = location.state?.from;
       navigate(returnTo
         ? `${returnTo.pathname}${returnTo.search || ""}${returnTo.hash || ""}`
-        : role === "employer" ? "/admin/post-job" : "/profile");
+        : role === "employer" ? "/admin/dashboard" : "/profile");
 
     } catch (error) {
       setError(error.message === "Invalid login credentials"

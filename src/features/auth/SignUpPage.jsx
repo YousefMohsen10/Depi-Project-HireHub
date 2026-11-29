@@ -64,7 +64,7 @@ export default function SignUpPage() {
         const returnTo = location.state?.from;
         navigate(returnTo
           ? `${returnTo.pathname}${returnTo.search || ""}${returnTo.hash || ""}`
-          : role === "employer" ? "/admin/post-job" : "/profile");
+          : role === "employer" ? "/admin/dashboard" : "/profile");
       } else {
         setSuccess("Account created! Please check your email to confirm your account.");
       }

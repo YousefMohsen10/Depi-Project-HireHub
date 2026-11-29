@@ -5,12 +5,18 @@ import { getAuthenticatedUser } from "../../services/session";
 import logo from "../../assets/Brandmark_green.svg";
 import "./Navbar.css";
 
-const links = [
+const candidateLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/companies", label: "Companies" },
   { to: "/saved-jobs", label: "My Hub" },
-  { to: "/admin/post-job", label: "Post a Job" },
   { to: "/about", label: "About" },
+];
+
+const employerLinks = [
+  { to: "/admin/dashboard", label: "Dashboard" },
+  { to: "/admin/applicants", label: "Applicants" },
+  { to: "/jobs", label: "Jobs" },
+  { to: "/admin/post-job", label: "Post a Job" },
 ];
 
 function Navbar() {
@@ -23,7 +29,10 @@ function Navbar() {
     syncUser();
     window.addEventListener("hirehub-auth-change", syncUser);
     window.addEventListener("storage", syncUser);
-    return () => {
+    const isEmployer = user?.role === "employer";
+  const links = isEmployer ? employerLinks : candidateLinks;
+
+  return () => {
       window.removeEventListener("hirehub-auth-change", syncUser);
       window.removeEventListener("storage", syncUser);
     };
@@ -35,6 +44,9 @@ function Navbar() {
     setLoggingOut(false);
     navigate("/");
   }
+
+  const isEmployer = user?.role === "employer";
+  const links = isEmployer ? employerLinks : candidateLinks;
 
   return (
     <nav className="navbar navbar-expand-lg bg-body-tertiary sticky-top">
@@ -67,7 +79,7 @@ function Navbar() {
           <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
             {user ? (
               <>
-                <Link to={user.role === "employer" ? "/admin/post-job" : "/profile"} className="fw-semibold text-decoration-none text-dark px-lg-2">
+                <Link to={user.role === "employer" ? "/admin/dashboard" : "/profile"} className="fw-semibold text-decoration-none text-dark px-lg-2">
                   <i className="fa-regular fa-circle-user main-color me-2" />{user.name}
                 </Link>
                 <button type="button" onClick={handleLogout} disabled={loggingOut} className="btn btn-md log-out rounded-3 fw-bold">

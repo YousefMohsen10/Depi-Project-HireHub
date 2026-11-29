@@ -46,4 +46,32 @@ export const api = {
     requireUserId();
     return sendJSON(`/applications/${id}`, "PATCH", data);
   },
+
+  createJob: (data) => {
+    requireUserId();
+    return sendJSON("/jobs", "POST", { ...data, postedById: requireUserId(), postedAt: new Date().toISOString() });
+  },
+  updateJob: (id, data) => {
+    requireUserId();
+    return sendJSON(`/jobs/${id}`, "PATCH", data);
+  },
+  deleteJob: (id) => {
+    requireUserId();
+    return sendJSON(`/jobs/${id}`, "DELETE");
+  },
+  getJobsByEmployer: () => getJSON(`/jobs?postedById=${requireUserId()}`),
+  getAllApplications: () => {
+    requireUserId();
+    return getJSON("/applications");
+  },
+  getApplicationsForJobs: async (jobIds) => {
+    if (!jobIds || jobIds.length === 0) return [];
+    requireUserId();
+    const params = jobIds.map(id => `jobId=${id}`).join("&");
+    return getJSON(`/applications?${params}`);
+  },
+  updateApplicationStatus: (id, status) => {
+    requireUserId();
+    return sendJSON(`/applications/${id}`, "PATCH", { status });
+  },
 };
