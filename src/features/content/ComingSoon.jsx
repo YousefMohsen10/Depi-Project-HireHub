@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-// placeholder until the teammate who owns the page adds it
 function ComingSoon() {
   return (
     <div className="container text-center py-5 my-5">

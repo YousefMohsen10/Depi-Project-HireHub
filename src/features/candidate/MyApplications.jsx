@@ -2,35 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CandidateLayout from "./CandidateLayout";
 import { api } from "../../services/hirehubApi";
+import { formatDate, getStatusMeta } from "../../utils";
 
 const PAGE_SIZE = 6;
 const tabNames = ["All", "Applied", "In Review", "Interviews", "Closed"];
-const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",];
-
-function formatDate(date) {
-  const d = new Date(date);
-  return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
-}
-
-function daysAgo(date) {
-  return (new Date() - new Date(date)) / (1000 * 60 * 60 * 24);
-}
-
-function getTab(status) {
-  if (status === "Applied") return "Applied";
-  if (status === "In Review" || status === "Shortlisted") return "In Review";
-  if (status === "Interview") return "Interviews";
-  return "Closed";
-}
-
-function getBadge(status) {
-  if (status === "Applied") return "applied";
-  if (status === "In Review") return "review";
-  if (status === "Shortlisted") return "selected";
-  if (status === "Interview") return "interview";
-  if (status === "Not selected") return "closed";
-  return "withdrawn";
-}
 
 function MyApplications() {
   const [user, setUser] = useState(null);
@@ -45,6 +20,7 @@ function MyApplications() {
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
+  const [now] = useState(() => Date.now());
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,7 +30,7 @@ function MyApplications() {
         setApplications(appsData);
         const jobsById = {};
         jobsData.forEach((job) => {
-          jobsById[job.id] = job;
+          jobsById[String(job.id)] = job;
         });
         setJobs(jobsById);
         setLoading(false);
@@ -65,11 +41,13 @@ function MyApplications() {
       });
   }, []);
 
-  function getJob(app) {return jobs[app.jobId] || {}; }
+  function getJob(app) {
+    return jobs[String(app.jobId)] || {};
+  }
 
   function countTab(name) {
     if (name === "All") return applications.length;
-    return applications.filter((app) => getTab(app.status) === name).length;
+    return applications.filter((app) => getStatusMeta(app.status).tab === name).length;
   }
 
   function withdraw(app) {
@@ -90,13 +68,15 @@ function MyApplications() {
 
   const list = applications.filter((app) => {
     const job = getJob(app);
-    const text = (job.title + " " + job.company).toLowerCase();
-    const matchTab = tab === "All" || getTab(app.status) === tab;
+    const text = `${job.title || ""} ${job.company || ""}`.toLowerCase();
+    const matchTab = tab === "All" || getStatusMeta(app.status).tab === tab;
     const matchText = text.includes(search.toLowerCase());
     const matchType = jobType === "All" || job.type === jobType;
     let matchDate = true;
-    if (dateRange !== "All")
-      matchDate = daysAgo(app.appliedAt) <= Number(dateRange);
+    if (dateRange !== "All") {
+      const days = (now - new Date(app.appliedAt).getTime()) / (1000 * 60 * 60 * 24);
+      matchDate = days <= Number(dateRange);
+    }
     return matchTab && matchText && matchType && matchDate;
   });
 
@@ -109,11 +89,7 @@ function MyApplications() {
   const currentPage = page > totalPages ? totalPages : page;
   const start = (currentPage - 1) * PAGE_SIZE;
   const paginated = list.slice(start, start + PAGE_SIZE);
-
-  const pageNumbers = [];
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <CandidateLayout user={user}>
@@ -241,7 +217,7 @@ function MyApplications() {
                 {paginated.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <div style={{ fontWeight: 700 }}>{getJob(app).title}</div>
+                      <div style={{ fontWeight: 700 }}>{getJob(app).title || "Job"}</div>
                       <div style={{ color: "#64748b", fontSize: "0.8rem" }}>
                         {getJob(app).company} · {getJob(app).location}
                       </div>
@@ -250,7 +226,7 @@ function MyApplications() {
                       {formatDate(app.appliedAt)}
                     </td>
                     <td>
-                      <span className={"badge " + getBadge(app.status)}>
+                      <span className={`badge ${getStatusMeta(app.status).badge}`}>
                         {app.status}
                       </span>
                     </td>
@@ -271,27 +247,15 @@ function MyApplications() {
           <div className="d-flex flex-column gap-3 d-md-none">
             {paginated.map((app) => (
               <div key={app.id} className="card mb-0 p-3">
-                <div style={{ fontWeight: 700 }}>{getJob(app).title}</div>
-                <div
-                  style={{
-                    color: "#64748b",
-                    fontSize: "0.82rem",
-                    marginBottom: 8,
-                  }}
-                >
+                <div style={{ fontWeight: 700 }}>{getJob(app).title || "Job"}</div>
+                <div style={{ color: "#64748b", fontSize: "0.82rem", marginBottom: 8 }}>
                   {getJob(app).company} · {getJob(app).location}
                 </div>
-                <div
-                  style={{
-                    color: "#475569",
-                    fontSize: "0.82rem",
-                    marginBottom: 8,
-                  }}
-                >
+                <div style={{ color: "#475569", fontSize: "0.82rem", marginBottom: 8 }}>
                   {formatDate(app.appliedAt)}
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                  <span className={"badge " + getBadge(app.status)}>
+                  <span className={`badge ${getStatusMeta(app.status).badge}`}>
                     {app.status}
                   </span>
                   <button className="btn-link" onClick={() => setSelected(app)}>
@@ -314,9 +278,7 @@ function MyApplications() {
               {pageNumbers.map((number) => (
                 <button
                   key={number}
-                  className={
-                    currentPage === number ? "page-btn active" : "page-btn"
-                  }
+                  className={currentPage === number ? "page-btn active" : "page-btn"}
                   onClick={() => setPage(number)}
                 >
                   {number}
@@ -356,7 +318,7 @@ function MyApplications() {
 
             <div className="modal-body">
               <div className="d-flex justify-content-between align-items-center">
-                <span className={"badge " + getBadge(selected.status)}>
+                <span className={`badge ${getStatusMeta(selected.status).badge}`}>
                   {selected.status}
                 </span>
                 <span style={{ color: "#64748b", fontSize: "0.83rem" }}>
@@ -373,19 +335,12 @@ function MyApplications() {
                     padding: 14,
                   }}
                 >
-                  <div
-                    style={{
-                      fontWeight: 700,
-                      color: "#6d28d9",
-                      marginBottom: 4,
-                    }}
-                  >
+                  <div style={{ fontWeight: 700, color: "#6d28d9", marginBottom: 4 }}>
                     <i className="fa-regular fa-calendar me-2" />
                     Scheduled interview
                   </div>
                   <div style={{ fontSize: "0.85rem", color: "#4c1d95" }}>
-                    {formatDate(selected.interview.date)} ·{" "}
-                    {selected.interview.mode}
+                    {formatDate(selected.interview.date)} · {selected.interview.mode}
                   </div>
                 </div>
               )}
@@ -395,18 +350,10 @@ function MyApplications() {
                   <span>Submitted info</span>
                 </div>
                 <div style={{ fontSize: "0.84rem", color: "#334155" }}>
-                  <div>
-                    <b>Name:</b> {selected.fullName}
-                  </div>
-                  <div>
-                    <b>Email:</b> {selected.email}
-                  </div>
-                  <div>
-                    <b>Phone:</b> {selected.phone}
-                  </div>
-                  <div>
-                    <b>Resume:</b> {selected.resumeFileName}
-                  </div>
+                  <div><b>Name:</b> {selected.fullName}</div>
+                  <div><b>Email:</b> {selected.email}</div>
+                  <div><b>Phone:</b> {selected.phone}</div>
+                  <div><b>Resume:</b> {selected.resumeFileName}</div>
                 </div>
               </div>
 
@@ -429,7 +376,8 @@ function MyApplications() {
 
             <div className="modal-foot">
               {selected.status !== "Withdrawn" &&
-              selected.status !== "Not selected" ? (
+              selected.status !== "Not selected" &&
+              selected.status !== "Hired" ? (
                 <button
                   className="btn-out"
                   style={{ borderColor: "#fca5a5", color: "#dc2626" }}

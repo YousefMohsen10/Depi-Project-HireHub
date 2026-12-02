@@ -2,21 +2,17 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { logout } from "../auth/authService";
 import { getAuthenticatedUser } from "../../services/session";
+import { initials } from "../../utils";
 import logo from "../../assets/Brandmark_green.svg";
 import "./adminPortal.css";
 
-function getInitials(name = "") {
-  return name.trim().split(" ").slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("");
-}
-
 export default function AdminLayout({ children }) {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => getAuthenticatedUser());
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const sync = () => setUser(getAuthenticatedUser());
-    sync();
     window.addEventListener("hirehub-auth-change", sync);
     window.addEventListener("storage", sync);
     return () => {
@@ -27,12 +23,13 @@ export default function AdminLayout({ children }) {
 
   async function handleLogout() {
     setLoggingOut(true);
-    try { await logout(); } catch { }
+    await logout().catch(() => undefined);
     setLoggingOut(false);
     navigate("/");
   }
 
   const name = user?.name || "Employer";
+  const companyLabel = user?.companyName || "Employer";
 
   return (
     <div className="admin-shell">
@@ -43,21 +40,21 @@ export default function AdminLayout({ children }) {
         </Link>
 
         <nav className="nav-links">
-          <NavLink to="/admin/dashboard" className={({ isActive }) => isActive ? "active" : ""}>Dashboard</NavLink>
-          <NavLink to="/admin/applicants" className={({ isActive }) => isActive ? "active" : ""}>Applicants</NavLink>
-          <NavLink to="/jobs" className={({ isActive }) => isActive ? "active" : ""}>Jobs</NavLink>
-          <NavLink to="/admin/post-job" className={({ isActive }) => isActive ? "active" : ""}>Create Job</NavLink>
+          <NavLink to="/admin/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>Dashboard</NavLink>
+          <NavLink to="/admin/applicants" className={({ isActive }) => (isActive ? "active" : "")}>Applicants</NavLink>
+          <NavLink to="/jobs" className={({ isActive }) => (isActive ? "active" : "")}>Jobs</NavLink>
+          <NavLink to="/admin/post-job" className={({ isActive }) => (isActive ? "active" : "")}>Create Job</NavLink>
         </nav>
 
         <div className="topbar-right">
           {user && (
             <div className="topbar-user">
               <div className="cand-avatar" style={{ width: 34, height: 34, fontSize: "0.8rem" }}>
-                {getInitials(name)}
+                {initials(name)}
               </div>
-              <div>
+              <div className="d-none d-sm-block">
                 <div style={{ fontWeight: 700, fontSize: "0.87rem" }}>{name}</div>
-                <div className="user-role">Employer</div>
+                <div className="user-role">{companyLabel}</div>
               </div>
             </div>
           )}
@@ -76,9 +73,22 @@ export default function AdminLayout({ children }) {
         </div>
       </header>
 
-      <div className="admin-body">
-        {children}
-      </div>
+      <div className="admin-body">{children}</div>
+
+      <nav className="admin-mob-nav">
+        <NavLink to="/admin/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>
+          <i className="fa-solid fa-chart-line" /><span>Dashboard</span>
+        </NavLink>
+        <NavLink to="/admin/applicants" className={({ isActive }) => (isActive ? "active" : "")}>
+          <i className="fa-solid fa-users" /><span>Applicants</span>
+        </NavLink>
+        <NavLink to="/admin/post-job" className={({ isActive }) => (isActive ? "active" : "")}>
+          <i className="fa-solid fa-plus" /><span>Post Job</span>
+        </NavLink>
+        <NavLink to="/jobs" className={({ isActive }) => (isActive ? "active" : "")}>
+          <i className="fa-solid fa-briefcase" /><span>Jobs</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }

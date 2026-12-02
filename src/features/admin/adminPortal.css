@@ -221,6 +221,7 @@
 .a-badge.new        { background: #eff6ff; color: #1d4ed8; }
 .a-badge.applied    { background: #eff6ff; color: #1d4ed8; }
 .a-badge.shortlist  { background: #fef3c7; color: #b45309; }
+.a-badge.interview  { background: #f3e8ff; color: #7e22ce; }
 .a-badge.hired      { background: #d1fae5; color: #065f46; }
 .a-badge.rejected   { background: #fee2e2; color: var(--red); }
 .a-badge.review     { background: var(--blue-light); color: var(--blue); }
@@ -518,11 +519,37 @@ input.pj-inp:focus, select.pj-inp:focus, textarea.pj-inp:focus {
 
 .a-spinner { display: flex; justify-content: center; align-items: center; padding: 60px; }
 
+.admin-mob-nav { display: none; }
+
 @media (max-width: 768px) {
   .admin-topbar { padding: 0 14px; }
   .admin-topbar .nav-links { display: none; }
-  .admin-body { padding: 18px 14px; }
+  .admin-body { padding: 18px 14px 80px; }
   .a-drawer { width: 100vw; }
-  .pj-footer { padding: 12px 14px; }
+  .pj-footer { padding: 12px 14px; bottom: 56px; }
   .admin-page-title { font-size: 1.3rem; }
+  .admin-mob-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 7px 4px;
+    z-index: 1030;
+  }
+  .admin-mob-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 4px;
+  }
+  .admin-mob-nav a.active { color: var(--blue); }
 }

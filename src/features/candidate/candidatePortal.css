@@ -58,7 +58,9 @@
 .shell .badge.review { background: #e6f7f4; color: var(--green); }
 .shell .badge.interview { background: #f3e8ff; color: #7e22ce; }
 .shell .badge.selected { background: #fef3c7; color: #b45309; }
-.shell .badge.closed { background: #fee2e2; color: var(--red); }
+.shell .badge.shortlist { background: #fef3c7; color: #b45309; }
+.shell .badge.hired { background: #d1fae5; color: #065f46; }
+.shell .badge.closed, .shell .badge.rejected { background: #fee2e2; color: var(--red); }
 .shell .badge.withdrawn { background: #f1f5f9; color: #475569; }
 
 .shell .job-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }

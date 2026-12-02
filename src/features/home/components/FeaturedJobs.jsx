@@ -2,10 +2,12 @@ import { Link } from "react-router-dom";
 import useFetch from "../../../hooks/useFetch";
 import useSavedJobs from "../../jobs/useSavedJobs";
 import JobCard from "../../jobs/JobCard";
+import { isActiveJob } from "../../../utils";
 
 function FeaturedJobs() {
-  const { data: jobs, loading, error } = useFetch("/jobs?_sort=postedAt&_order=desc&_limit=6");
+  const { data: allJobs, loading, error } = useFetch("/jobs?_sort=postedAt&_order=desc");
   const { isSaved, toggleSaved, error: savedError } = useSavedJobs();
+  const jobs = (allJobs || []).filter(isActiveJob).slice(0, 6);
 
   return (
     <section className="home-section bg-soft">
@@ -21,7 +23,7 @@ function FeaturedJobs() {
         {(error || savedError) && <p className="text-danger">{savedError || "Could not load jobs. Is json-server running?"}</p>}
 
         <div className="row g-4">
-          {(loading ? Array.from({ length: 3 }) : jobs || []).map((job, i) => (
+          {(loading ? Array.from({ length: 3 }) : jobs).map((job, i) => (
             <div className="col-12 col-md-6 col-lg-4" key={job?.id ?? i}>
               {loading ? (
                 <div className="job-card placeholder-glow">

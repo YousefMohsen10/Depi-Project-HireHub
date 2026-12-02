@@ -1,5 +1,3 @@
-/* Jobs listing page */
-
 .job-card {
   transition: box-shadow 0.2s, transform 0.2s;
   border-color: #e9ecef !important;
@@ -45,7 +43,6 @@
   transition: 0.2s;
 }
 
-/* Pagination */
 .btn-outline-secondary:hover {
   background-color: #0F766E !important;
   border-color: #0F766E !important;

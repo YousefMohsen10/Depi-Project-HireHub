@@ -3,67 +3,106 @@ import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
 import { api } from "../../services/hirehubApi";
 import useSavedJobs from "./useSavedJobs";
 import { getAuthenticatedUser } from "../../services/session";
-import { companyLogos } from "../../companyLogos";
+import { formatDate, formatSalary, getCompanyLogo, getJobWorkMode, initials, isActiveJob, timeAgo } from "../../utils";
 import ApplyModal from "./ApplyModal";
 import "./JobDetails.css";
 
+function CompanyBadge({ name, logo, size = 64, roundedClass = "rounded-3" }) {
+  const src = getCompanyLogo(name, logo);
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        className={`jd-company-logo ${roundedClass}`}
+        width={size}
+        height={size}
+      />
+    );
+  }
+  return (
+    <div
+      className={`jd-company-logo d-inline-flex align-items-center justify-content-center fw-bold ${roundedClass}`}
+      style={{ width: size, height: size, color: "var(--hh-navy)" }}
+    >
+      {initials(name)}
+    </div>
+  );
+}
+
 export default function JobDetails() {
-  const { id }     = useParams();
+  const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [jobs, setJobs] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [user, setUser] = useState(null);
+  const [appliedJobIds, setAppliedJobIds] = useState([]);
   const [applyOpen, setApplyOpen] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [now] = useState(() => Date.now());
   const { isSaved, toggleSaved, error: savedError } = useSavedJobs();
+
+  const authUser = getAuthenticatedUser();
+  const isEmployer = authUser?.role === "employer";
+
   useEffect(() => {
+    const authed = getAuthenticatedUser();
     Promise.all([
-      api.getJobs(), api.getCompanies(),
-      getAuthenticatedUser() ? api.getUser() : Promise.resolve(null),
+      api.getJobs(),
+      api.getCompanies(),
+      authed ? api.getUser() : Promise.resolve(null),
+      authed && authed.role !== "employer" ? api.getApplications() : Promise.resolve([]),
     ])
-      .then(([jobData, companyData, userData]) => {
+      .then(([jobData, companyData, userData, appsData]) => {
         setJobs(jobData);
         setCompanies(companyData);
         setUser(userData);
+        setAppliedJobIds(appsData.map((a) => String(a.jobId)));
       })
       .catch(() => setError("Couldn't load this job. Make sure the data server is running."));
   }, [id]);
 
   const job = jobs?.find((item) => String(item.id) === id);
-  const company = companies.find((item) => String(item.id) === String(job?.companyId));
-  const similarJobs = jobs?.filter((item) =>
-    item.id !== job?.id &&
-    (item.category === job?.category || item.companyId === job?.companyId)
-  ).slice(0, 3) || [];
-  function formatDate(dateStr) {
-    if (!dateStr) return "";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "long", day: "numeric", year: "numeric",
-    });
-  }
+  const company = companies.find(
+    (item) =>
+      String(item.id) === String(job?.companyId) ||
+      (job?.company && String(item.name || "").toLowerCase() === String(job.company).toLowerCase())
+  );
+  const similarJobs =
+    jobs
+      ?.filter(
+        (item) =>
+          isActiveJob(item) &&
+          String(item.id) !== String(job?.id) &&
+          (item.category === job?.category || String(item.companyId) === String(job?.companyId))
+      )
+      .slice(0, 3) || [];
 
-  function timeAgo(dateStr) {
-    const hrs = Math.floor((Date.now() - new Date(dateStr)) / 3_600_000);
-    if (hrs < 1)  return "Just now";
-    if (hrs < 24) return `${hrs} hour${hrs > 1 ? "s" : ""} ago`;
-    const d = Math.floor(hrs / 24);
-    return `${d} day${d > 1 ? "s" : ""} ago`;
-  }
+  const hasApplied = job ? appliedJobIds.includes(String(job.id)) : false;
 
   function jobIdLabel(j) {
-    return `${j.company?.slice(0, 3).toUpperCase()}-${String(j.id).padStart(4, "0")}`;
+    return `${(j.company || "JOB").slice(0, 3).toUpperCase()}-${String(j.id).padStart(4, "0")}`;
   }
 
   function applyForJob() {
-    if (!getAuthenticatedUser()) {
+    if (!authUser) {
       navigate("/login", { state: { from: location } });
       return;
     }
+    if (isEmployer || hasApplied) return;
     setApplyOpen(true);
   }
-  if (error && !jobs) return <div className="container py-5"><div className="alert alert-warning">{error}</div><Link to="/jobs">Back to jobs</Link></div>;
+
+  if (error && !jobs) {
+    return (
+      <div className="container py-5">
+        <div className="alert alert-warning">{error}</div>
+        <Link to="/jobs">Back to jobs</Link>
+      </div>
+    );
+  }
   if (!jobs) return <div className="container py-5 text-center"><div className="spinner-border" role="status" /></div>;
 
   if (!job) {
@@ -79,9 +118,11 @@ export default function JobDetails() {
     );
   }
 
+  const workMode = getJobWorkMode(job);
+  const salaryLabel = formatSalary(job);
+
   return (
     <div className="job-details-page">
-      
       <div className="container py-3">
         <nav aria-label="breadcrumb">
           <ol className="breadcrumb mb-0 small">
@@ -102,48 +143,51 @@ export default function JobDetails() {
 
       <div className="container pb-5">
         {savedError && <div className="alert alert-warning">{savedError}</div>}
-        
+
         <div className="card border rounded-3 p-4 mb-4">
           <div className="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            
             <div className="d-flex gap-3 align-items-center">
-              <img
-                src={companyLogos[job.company] || job.logo}
-                alt={job.company}
-                className="jd-company-logo"
-                width={64} height={64}
-                onError={(e) => { e.target.src = `https://placehold.co/64x64?text=${job.company[0]}`; }}
-              />
+              <CompanyBadge name={job.company} logo={job.logo} size={64} />
               <div>
                 <h4 className="fw-bold mb-1">{job.title}</h4>
                 <p className="text-muted mb-1">{job.company} · {job.location}</p>
-                <p className="main-color fw-semibold mb-2">
-                  {job.salary || "Salary not listed"}
-                </p>
+                <p className="main-color fw-semibold mb-2">{salaryLabel}</p>
                 <div className="d-flex gap-2 flex-wrap">
                   <span className="badge jd-badge-primary">{job.type}</span>
-                  <span className="badge jd-badge-secondary">{job.workMode}</span>
+                  <span className="badge jd-badge-secondary">{workMode}</span>
                   <span className="badge jd-badge-secondary">{job.experienceLevel || "Experience not specified"}</span>
                 </div>
               </div>
             </div>
 
-            
             <div className="d-flex flex-column gap-2">
-              <button className="btn bg-main-color text-white px-4 fw-semibold" onClick={applyForJob}>Apply Now</button>
-              <button
-                className={`btn fw-semibold ${isSaved(job.id) ? "btn-save-active" : "btn-outline-secondary"}`}
-                onClick={() => toggleSaved(job)}
-              >
-                <i className={`fa-${isSaved(job.id) ? "solid" : "regular"} fa-bookmark me-1`}></i>
-                {isSaved(job.id) ? "Saved" : "Save job"}
-              </button>
+              {isEmployer ? (
+                <Link to="/admin/dashboard" className="btn bg-main-color text-white px-4 fw-semibold">
+                  Employer Dashboard
+                </Link>
+              ) : hasApplied ? (
+                <Link to="/my-applications" className="btn btn-outline-success px-4 fw-semibold">
+                  <i className="fa-solid fa-check me-1"></i> Applied · View status
+                </Link>
+              ) : (
+                <button className="btn bg-main-color text-white px-4 fw-semibold" onClick={applyForJob}>
+                  Apply Now
+                </button>
+              )}
+              {!isEmployer && (
+                <button
+                  className={`btn fw-semibold ${isSaved(job.id) ? "btn-save-active" : "btn-outline-secondary"}`}
+                  onClick={() => toggleSaved(job)}
+                >
+                  <i className={`fa-${isSaved(job.id) ? "solid" : "regular"} fa-bookmark me-1`}></i>
+                  {isSaved(job.id) ? "Saved" : "Save job"}
+                </button>
+              )}
             </div>
           </div>
 
-          
           <div className="mt-3 d-flex flex-wrap gap-2 text-muted small">
-            <span>Posted {timeAgo(job.postedAt)}</span>
+            <span>Posted {timeAgo(job.postedAt, now)}</span>
             <span>·</span>
             <span>{job.applicants || 0} applicants</span>
             <span>·</span>
@@ -151,15 +195,13 @@ export default function JobDetails() {
           </div>
         </div>
 
-        
         <div className="row g-4">
-
-          
           <div className="col-lg-8">
             <div className="card border rounded-3 p-4 mb-4">
-
               <h5 className="fw-bold mb-2">Description</h5>
-              <p className="text-secondary lh-lg">{job.description || `${job.title} at ${job.company} is based in ${job.location}. Review the role details and submit your application to be considered.`}</p>
+              <p className="text-secondary lh-lg" style={{ whiteSpace: "pre-line" }}>
+                {job.description || `${job.title} at ${job.company} is based in ${job.location}. Review the role details and submit your application to be considered.`}
+              </p>
 
               {job.responsibilities?.length > 0 && (
                 <>
@@ -200,7 +242,6 @@ export default function JobDetails() {
               )}
             </div>
 
-            
             {similarJobs.length > 0 && (
               <div className="mb-4">
                 <h5 className="fw-bold mb-3">Similar jobs</h5>
@@ -210,16 +251,8 @@ export default function JobDetails() {
                     return (
                       <div className="col-md-4" key={sj.id}>
                         <div className="card border rounded-3 p-3 h-100 similar-job-card">
-                          
                           <div className="d-flex justify-content-between align-items-start mb-2">
-                            <img
-                              src={companyLogos[sj.company] || sj.logo}
-                              alt={sj.company}
-                              width={36} height={36}
-                              className="rounded-circle"
-                              style={{ objectFit: "contain", border: "1px solid #e9ecef" }}
-                              onError={(e) => { e.target.src = `https://placehold.co/36x36?text=${sj.company[0]}`; }}
-                            />
+                            <CompanyBadge name={sj.company} logo={sj.logo} size={36} roundedClass="rounded-circle" />
                             <button
                               className="btn p-0 bookmark-btn"
                               onClick={() => toggleSaved(sj)}
@@ -232,14 +265,13 @@ export default function JobDetails() {
                           <p className="text-muted small mb-1">{sj.company}</p>
                           <div className="text-muted small mb-2">
                             <div><i className="fa-solid fa-location-dot me-1"></i>{sj.location}</div>
-                            <div><i className="fa-solid fa-dollar-sign me-1"></i>{sj.salary || "Salary not listed"}</div>
+                            <div><i className="fa-solid fa-dollar-sign me-1"></i>{formatSalary(sj)}</div>
                           </div>
                           <div className="d-flex gap-1 flex-wrap mb-3">
                             <span className="badge jd-badge-primary" style={{ fontSize: ".68rem" }}>{sj.type}</span>
-                            <span className="badge jd-badge-secondary" style={{ fontSize: ".68rem" }}>{sj.workMode}</span>
+                            <span className="badge jd-badge-secondary" style={{ fontSize: ".68rem" }}>{getJobWorkMode(sj)}</span>
                           </div>
 
-                          
                           <div className="d-flex justify-content-between align-items-center mt-auto">
                             <div className="form-check mb-0">
                               <input
@@ -266,10 +298,7 @@ export default function JobDetails() {
             )}
           </div>
 
-          
           <div className="col-lg-4">
-
-            
             <div className="card border rounded-3 p-4 mb-4">
               <h6 className="fw-bold mb-3">Job overview</h6>
               <ul className="list-unstyled jd-overview-list">
@@ -291,7 +320,7 @@ export default function JobDetails() {
                   <span className="jd-overview-icon"><i className="fa-solid fa-location-dot"></i></span>
                   <div>
                     <small className="text-muted d-block">Work mode</small>
-                    <span className="fw-semibold small">{job.workMode} · {job.location}</span>
+                    <span className="fw-semibold small">{workMode} · {job.location}</span>
                   </div>
                 </li>
                 <li>
@@ -305,9 +334,7 @@ export default function JobDetails() {
                   <span className="jd-overview-icon"><i className="fa-solid fa-dollar-sign"></i></span>
                   <div>
                     <small className="text-muted d-block">Salary</small>
-                    <span className="fw-semibold small">
-                      {job.salary || "Salary not listed"}
-                    </span>
+                    <span className="fw-semibold small">{salaryLabel}</span>
                   </div>
                 </li>
                 <li>
@@ -320,22 +347,16 @@ export default function JobDetails() {
               </ul>
             </div>
 
-            
             {company && (
               <div className="card border rounded-3 p-4 mb-4">
                 <h6 className="fw-bold mb-3">About the company</h6>
                 <div className="d-flex gap-2 align-items-center mb-2">
-                  <img
-                    src={companyLogos[company.name] || company.logo}
-                    alt={company.name}
-                    width={42} height={42}
-                    className="rounded-circle"
-                    style={{ objectFit: "contain", border: "1px solid #e9ecef" }}
-                    onError={(e) => { e.target.src = `https://placehold.co/42x42?text=${company.name[0]}`; }}
-                  />
+                  <CompanyBadge name={company.name} logo={company.logo} size={42} roundedClass="rounded-circle" />
                   <div>
                     <p className="fw-semibold mb-0 small">{company.name}</p>
-                    <small className="text-muted">{company.openJobs} open positions</small>
+                    <small className="text-muted">
+                      {jobs.filter((j) => isActiveJob(j) && String(j.companyId) === String(company.id)).length} open positions
+                    </small>
                   </div>
                 </div>
                 <p className="text-secondary small mb-1">{company.about || `${company.name} is hiring across ${company.industry || "multiple"} teams.`}</p>
@@ -349,7 +370,6 @@ export default function JobDetails() {
               </div>
             )}
 
-            
             <div className="card border rounded-3 p-4">
               <h6 className="fw-bold mb-1">Share this job</h6>
               <p className="text-muted small mb-3">Help someone find their next chapter.</p>
@@ -357,14 +377,20 @@ export default function JobDetails() {
                 <a target="_blank" rel="noreferrer" aria-label="Share on LinkedIn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`} className="text-muted jd-share-icon"><i className="fa-brands fa-linkedin fs-5"></i></a>
                 <a target="_blank" rel="noreferrer" aria-label="Share on X" href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}`} className="text-muted jd-share-icon"><i className="fa-brands fa-x-twitter fs-5"></i></a>
                 <a target="_blank" rel="noreferrer" aria-label="Share on Facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`} className="text-muted jd-share-icon"><i className="fa-brands fa-facebook fs-5"></i></a>
-                <button type="button" aria-label="Copy job link" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true)).catch(() => {})} className="btn p-0 text-muted jd-share-icon"><i className="fa-solid fa-link fs-5"></i>{copied && <span className="small ms-1">Copied</span>}</button>
+                <button type="button" aria-label="Copy job link" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true)).catch(() => undefined)} className="btn p-0 text-muted jd-share-icon"><i className="fa-solid fa-link fs-5"></i>{copied && <span className="small ms-1">Copied</span>}</button>
               </div>
             </div>
-
           </div>
         </div>
       </div>
-      {applyOpen && <ApplyModal job={job} user={user} onClose={() => setApplyOpen(false)} onSuccess={() => {}} />}
+      {applyOpen && (
+        <ApplyModal
+          job={job}
+          user={user}
+          onClose={() => setApplyOpen(false)}
+          onSuccess={() => setAppliedJobIds((prev) => [...prev, String(job.id)])}
+        />
+      )}
     </div>
   );
 }

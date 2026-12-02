@@ -21,18 +21,14 @@ const employerLinks = [
 
 function Navbar() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => getAuthenticatedUser());
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const syncUser = () => setUser(getAuthenticatedUser());
-    syncUser();
     window.addEventListener("hirehub-auth-change", syncUser);
     window.addEventListener("storage", syncUser);
-    const isEmployer = user?.role === "employer";
-  const links = isEmployer ? employerLinks : candidateLinks;
-
-  return () => {
+    return () => {
       window.removeEventListener("hirehub-auth-change", syncUser);
       window.removeEventListener("storage", syncUser);
     };
@@ -40,7 +36,7 @@ function Navbar() {
 
   async function handleLogout() {
     setLoggingOut(true);
-    try { await logout(); } catch { /* local session is cleared even if Supabase is unreachable */ }
+    await logout().catch(() => undefined);
     setLoggingOut(false);
     navigate("/");
   }
@@ -79,21 +75,30 @@ function Navbar() {
           <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
             {user ? (
               <>
-                <Link to={user.role === "employer" ? "/admin/dashboard" : "/profile"} className="fw-semibold text-decoration-none text-dark px-lg-2">
-                  <i className="fa-regular fa-circle-user main-color me-2" />{user.name}
+                <Link
+                  to={isEmployer ? "/admin/dashboard" : "/profile"}
+                  className="fw-semibold text-decoration-none text-dark px-lg-2"
+                >
+                  <i className="fa-regular fa-circle-user main-color me-2" />
+                  {user.name}
                 </Link>
-                <button type="button" onClick={handleLogout} disabled={loggingOut} className="btn btn-md log-out rounded-3 fw-bold">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="btn btn-md log-out rounded-3 fw-bold"
+                >
                   {loggingOut ? "Logging out..." : "Log out"}
                 </button>
               </>
             ) : (
               <>
-            <Link to="/login" className="btn btn-md main-color rounded-3 border border-2 fw-bold login">
-              <i className="fa-solid fa-arrow-right-to-bracket"></i> Login
-            </Link>
-            <Link to="/signup" className="btn btn-md bg-main-color text-white rounded-3 fw-bold sign">
-              Sign Up
-            </Link>
+                <Link to="/login" className="btn btn-md main-color rounded-3 border border-2 fw-bold login">
+                  <i className="fa-solid fa-arrow-right-to-bracket"></i> Login
+                </Link>
+                <Link to="/signup" className="btn btn-md bg-main-color text-white rounded-3 fw-bold sign">
+                  Sign Up
+                </Link>
               </>
             )}
           </div>

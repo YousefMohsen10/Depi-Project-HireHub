@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useSavedJobs from "../jobs/useSavedJobs";
 import { api } from "../../services/hirehubApi";
-import { companyLogos } from "../../companyLogos";
+import { formatSalary, getCompanyLogo, getJobWorkMode, initials, isActiveJob } from "../../utils";
 import "./CompanyDetails.css";
 
 const COMPANY_TABS = [
@@ -13,25 +13,40 @@ const COMPANY_TABS = [
 
 function CompanyDetails() {
   const { id } = useParams();
-  const [company, setCompany] = useState(null);
-  const [jobs, setJobs] = useState([]);
+  const [state, setState] = useState({ loadedId: null, company: null, jobs: [], error: "" });
   const [activeTab, setActiveTab] = useState("about");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const { isSaved, toggleSaved, error: savedError } = useSavedJobs();
 
   useEffect(() => {
-    setLoading(true);
-    setError("");
-
-    Promise.all([api.getCompany(id), api.getJobsByCompany(id)])
-      .then(([companyData, jobsData]) => {
-        setCompany(companyData);
-        setJobs(jobsData);
+    let active = true;
+    Promise.all([api.getCompany(id), api.getJobs()])
+      .then(([companyData, allJobs]) => {
+        if (!active) return;
+        const companyJobs = allJobs.filter(
+          (job) =>
+            isActiveJob(job) &&
+            (String(job.companyId) === String(id) ||
+              (companyData?.name &&
+                String(job.company || "").toLowerCase() === String(companyData.name).toLowerCase()))
+        );
+        setState({ loadedId: id, company: companyData, jobs: companyJobs, error: "" });
       })
-      .catch(() => setError("Couldn't load this company. Make sure the data server is running."))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!active) return;
+        setState({
+          loadedId: id,
+          company: null,
+          jobs: [],
+          error: "Couldn't load this company. Make sure the data server is running.",
+        });
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
+
+  const loading = state.loadedId !== id;
+  const { company, jobs, error } = state;
 
   if (loading) {
     return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>;
@@ -55,8 +70,9 @@ function CompanyDetails() {
     );
   }
 
-  const logo = companyLogos[company.name] || company.logo;
+  const logo = getCompanyLogo(company.name, company.logo);
   const companyJobsUrl = `/jobs?company=${encodeURIComponent(company.name)}`;
+  const perks = Array.isArray(company.lifeAtCompany?.perks) ? company.lifeAtCompany.perks : [];
 
   return (
     <div className="company-details-page">
@@ -82,7 +98,13 @@ function CompanyDetails() {
 
         <section className="company-header-card card border-0 shadow-sm p-4 mb-4">
           <div className="d-flex flex-wrap align-items-center gap-3">
-            {logo && <img src={logo} alt={`${company.name} logo`} className="company-header-logo" />}
+            {logo ? (
+              <img src={logo} alt={`${company.name} logo`} className="company-header-logo" />
+            ) : (
+              <div className="company-header-logo d-inline-flex align-items-center justify-content-center fw-bold fs-4">
+                {initials(company.name)}
+              </div>
+            )}
             <div className="flex-grow-1">
               <h1 className="h3 fw-bold mb-1">{company.name}</h1>
               <p className="text-muted mb-0">
@@ -138,9 +160,9 @@ function CompanyDetails() {
             <p className="text-muted mb-0">
               {company.lifeAtCompany?.intro || `Learn more about ${company.name} by visiting its website or exploring its current openings.`}
             </p>
-            {company.lifeAtCompany?.perks?.length > 0 && (
+            {perks.length > 0 && (
               <div className="d-flex flex-wrap gap-2 mt-3">
-                {company.lifeAtCompany.perks.map((perk) => <span key={perk} className="perk-badge">{perk}</span>)}
+                {perks.map((perk) => <span key={perk} className="perk-badge">{perk}</span>)}
               </div>
             )}
           </section>
@@ -159,8 +181,8 @@ function CompanyDetails() {
                       <h3 className="h6 fw-bold">
                         <Link to={`/jobs/${job.id}`} className="text-decoration-none text-dark">{job.title}</Link>
                       </h3>
-                      <p className="text-muted mb-2">{job.location} · {job.type} · {job.workMode}</p>
-                      <p className="mb-3">{job.salary || "Salary not listed"}</p>
+                      <p className="text-muted mb-2">{job.location} · {job.type} · {getJobWorkMode(job)}</p>
+                      <p className="mb-3">{formatSalary(job)}</p>
                       <div className="d-flex gap-2 mt-auto">
                         <button
                           type="button"

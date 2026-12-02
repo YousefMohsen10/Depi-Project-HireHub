@@ -28,6 +28,11 @@ export default function SignUpPage() {
     setError("");
     setSuccess("");
 
+    if (role === "employer" && !companyName.trim()) {
+      setError("Company name is required for employers");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Password must be at least 8 characters");
       return;
@@ -60,6 +65,8 @@ export default function SignUpPage() {
           name: data.profile?.fullName || fullName,
           email,
           role,
+          companyName: data.profile?.companyName || companyName.trim(),
+          companyId: data.profile?.companyId || null,
         });
         const returnTo = location.state?.from;
         navigate(returnTo
@@ -258,8 +265,8 @@ export default function SignUpPage() {
             {success && (
               <div className="alert alert-success">{success}</div>
             )}
-            <button type="submit" className="btn btn-hirehub text-white w-100 mb-3">
-              Create Account
+            <button type="submit" disabled={loading} className="btn btn-hirehub text-white w-100 mb-3">
+              {loading ? "Creating account..." : "Create Account"}
             </button>
 
             <div className="d-flex align-items-center gap-3 mb-3">

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import useFetch from "../../../hooks/useFetch";
-import { normalizeCategory } from "../../../utils";
+import { isActiveJob, normalizeCategory } from "../../../utils";
 
 const iconAliases = {
   monitor: "fa-laptop-code",
@@ -43,7 +43,11 @@ function Categories() {
                     <i className={`fa-solid ${iconAliases[c.icon] || c.icon}`}></i>
                   </span>
                   <span className="category-name">{c.name}</span>
-                  <span className="category-count">{jobs ? jobs.filter((job) => normalizeCategory(job.category) === normalizeCategory(c.slug || c.name)).length : c.jobsCount} jobs</span>
+                  <span className="category-count">
+                    {jobs
+                      ? jobs.filter((job) => isActiveJob(job) && normalizeCategory(job.category) === normalizeCategory(c.slug || c.name)).length
+                      : c.jobsCount} jobs
+                  </span>
                 </Link>
               )}
             </div>

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import useFetch from "../../../hooks/useFetch";
-import { companyLogos } from "../../../companyLogos";
+import { getCompanyLogo, initials, isActiveJob } from "../../../utils";
 
 function TopCompanies() {
   const { data, loading, error } = useFetch("/companies?_sort=openJobs&_order=desc&_limit=8");
@@ -29,15 +29,15 @@ function TopCompanies() {
               ) : (
                 <Link to={`/companies/${c.id}`} className="company-card">
                   <span className="company-logo lg">
-                      {companyLogos[c.name] ? (
-                      <img src={companyLogos[c.name]} alt={`${c.name} logo`} />
-                         ) : (
-                             c.name.substring(0, 2).toUpperCase()
-                               )}
-                   </span>
+                    {getCompanyLogo(c.name, c.logo) ? (
+                      <img src={getCompanyLogo(c.name, c.logo)} alt={`${c.name} logo`} />
+                    ) : (
+                      initials(c.name)
+                    )}
+                  </span>
                   <span className="company-name">{c.name}</span>
                   <span className="company-industry">{c.industry}</span>
-                  <span className="badge-soft">{jobs ? jobs.filter((job) => String(job.companyId) === String(c.id)).length : c.openJobs} open jobs</span>
+                  <span className="badge-soft">{jobs ? jobs.filter((job) => isActiveJob(job) && String(job.companyId) === String(c.id)).length : c.openJobs} open jobs</span>
                 </Link>
               )}
             </div>

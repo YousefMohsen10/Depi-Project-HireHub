@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import useFetch from "../../../hooks/useFetch";
+import { isActiveJob } from "../../../utils";
 
 function CountUp({ value }) {
   const [n, setN] = useState(0);
@@ -32,7 +33,7 @@ function Stats() {
   const loading = jobs.loading || companies.loading || applications.loading;
   const error = jobs.error || companies.error || applications.error;
   const data = loading ? null : [
-    { id: "jobs", label: "Open roles", value: jobs.data?.length || 0, icon: "fa-briefcase" },
+    { id: "jobs", label: "Open roles", value: (jobs.data || []).filter(isActiveJob).length, icon: "fa-briefcase" },
     { id: "companies", label: "Hiring companies", value: companies.data?.length || 0, icon: "fa-building" },
     { id: "applications", label: "Applications tracked", value: applications.data?.length || 0, icon: "fa-user-check" },
   ];

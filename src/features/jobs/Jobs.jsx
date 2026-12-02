@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../../services/hirehubApi";
 import useSavedJobs from "./useSavedJobs";
 import JobCard from "./JobCard";
-import { normalizeCategory } from "../../utils";
+import { isActiveJob, normalizeCategory } from "../../utils";
 import "./Jobs.css";
 
 export default function Jobs() {
@@ -20,18 +20,20 @@ export default function Jobs() {
 
   useEffect(() => {
     api.getJobs()
-      .then(setJobs)
+      .then((data) => setJobs(data.filter(isActiveJob)))
       .catch(() => setError("Couldn't load jobs. Make sure the data server is running."))
       .finally(() => setLoading(false));
   }, []);
 
-  const visibleJobs = useMemo(() => jobs.filter((job) => {
-    const searchableText = `${job.title} ${job.company} ${job.description || ""}`.toLowerCase();
-    return (!keyword || searchableText.includes(keyword))
-      && (!category || normalizeCategory(job.category) === normalizeCategory(category))
-      && (!locationFilter || String(job.location || "").toLowerCase().includes(locationFilter))
-      && (!company || String(job.company || "").toLowerCase() === company);
-  }), [jobs, keyword, category, locationFilter, company]);
+  const visibleJobs = jobs.filter((job) => {
+    const text = `${job.title} ${job.company} ${job.description || ""}`.toLowerCase();
+    return (
+      (!keyword || text.includes(keyword)) &&
+      (!category || normalizeCategory(job.category) === normalizeCategory(category)) &&
+      (!locationFilter || String(job.location || "").toLowerCase().includes(locationFilter)) &&
+      (!company || String(job.company || "").toLowerCase() === company)
+    );
+  });
 
   return (
     <div className="jobs-page">

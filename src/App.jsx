@@ -33,14 +33,12 @@ function App() {
         <Route path="*" element={<ComingSoon />} />
       </Route>
 
-      {/* Candidate-only routes */}
       <Route element={<RequireAuth />}>
         <Route path="saved-jobs" element={<SavedJobs />} />
         <Route path="my-applications" element={<MyApplications />} />
         <Route path="profile" element={<EditProfile />} />
       </Route>
 
-      {/* Employer / Admin routes */}
       <Route element={<RequireEmployer />}>
         <Route path="admin/dashboard" element={<AdminDashboard />} />
         <Route path="admin/post-job" element={<PostJob />} />

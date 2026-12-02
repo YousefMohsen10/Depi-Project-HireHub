@@ -2,81 +2,65 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AdminLayout from "./AdminLayout";
 import { api } from "../../services/hirehubApi";
-import { getAuthenticatedUser } from "../../services/session";
-
-const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function fmt(d) { const x = new Date(d); return months[x.getMonth()] + " " + x.getDate() + ", " + x.getFullYear(); }
-function getInitials(name = "") { return name.trim().split(" ").slice(0, 2).map(w => w[0]?.toUpperCase() || "").join(""); }
-
-function getBadgeClass(status) {
-  if (!status) return "new";
-  const s = status.toLowerCase();
-  if (s === "applied") return "applied";
-  if (s === "shortlisted" || s === "in review") return "shortlist";
-  if (s === "interview") return "review";
-  if (s === "hired" || s === "mark as hired") return "hired";
-  if (s === "not selected" || s === "rejected") return "rejected";
-  if (s === "withdrawn") return "withdrawn";
-  return "new";
-}
+import { formatDate, getStatusMeta, initials, isActiveJob, matchesEmployerJob, timeAgo } from "../../utils";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const authUser = getAuthenticatedUser();
-
   const [jobs, setJobs] = useState([]);
-  const [allApplications, setAllApplications] = useState([]);
+  const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!authUser) { navigate("/login"); return; }
-    Promise.all([api.getJobs(), api.getAllApplications()])
-      .then(([jobsData, appsData]) => {
-        setJobs(jobsData);
-        setAllApplications(appsData);
+    let active = true;
+    Promise.all([api.getUser(), api.getJobs(), api.getAllApplications()])
+      .then(([userData, jobsData, appsData]) => {
+        if (!active) return;
+        const myJobs = jobsData.filter((j) => matchesEmployerJob(j, userData));
+        const myJobIds = new Set(myJobs.map((j) => String(j.id)));
+        const myApps = appsData.filter((a) => myJobIds.has(String(a.jobId)));
+        setJobs(myJobs);
+        setApplications(myApps);
         setLoading(false);
       })
-      .catch(() => { setError("Failed to load data. Is json-server running?"); setLoading(false); });
+      .catch(() => {
+        if (!active) return;
+        setError("Failed to load data. Is json-server running?");
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // ---- Stats ----
   const totalPostings = jobs.length;
-  const activeJobs = jobs.filter(j => !j.draft).length;
-  const totalApplicants = allApplications.length;
-  const newApps = allApplications.filter(a => {
-    const d = new Date(a.appliedAt);
-    return (Date.now() - d) < 24 * 60 * 60 * 1000;
-  }).length;
+  const activeJobs = jobs.filter(isActiveJob).length;
+  const totalApplicants = applications.length;
+  const newApps = applications.filter((a) => now - new Date(a.appliedAt).getTime() < 24 * 60 * 60 * 1000).length;
 
-  // ---- Latest 5 applicants (most recent) ----
-  const latestApps = [...allApplications]
-    .sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt))
-    .slice(0, 5);
-
-  // Helper: get job title for an application
   const jobsById = {};
-  jobs.forEach(j => { jobsById[j.id] = j; });
+  jobs.forEach((j) => {
+    jobsById[String(j.id)] = j;
+  });
 
-  // ---- Recent Activity (last 8 events derived from applications) ----
-  const recentActivity = [...allApplications]
-    .sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt))
-    .slice(0, 6)
-    .map(a => {
-      const job = jobsById[a.jobId];
-      const timeMs = Date.now() - new Date(a.appliedAt).getTime();
-      const mins = Math.floor(timeMs / 60000);
-      const hours = Math.floor(timeMs / 3600000);
-      const days = Math.floor(timeMs / 86400000);
-      let time = mins < 60 ? `${mins} mins ago` : hours < 24 ? `${hours} hours ago` : `${days} days ago`;
-      return { app: a, job, time };
-    });
+  const sortedApps = [...applications].sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt));
+  const latestApps = sortedApps.slice(0, 5);
+  const recentActivity = sortedApps.slice(0, 6).map((a) => ({
+    app: a,
+    job: jobsById[String(a.jobId)],
+    time: timeAgo(a.appliedAt, now),
+  }));
 
-  if (loading) return (
-    <AdminLayout>
-      <div className="a-spinner"><div className="spinner-border" style={{ color: "var(--hh-primary)" }} /></div>
-    </AdminLayout>
-  );
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div className="a-spinner">
+          <div className="spinner-border" style={{ color: "var(--hh-primary)" }} />
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
@@ -85,14 +69,13 @@ export default function AdminDashboard() {
       <div className="admin-page-title">Dashboard Overview</div>
       <div className="admin-page-sub">Here is what's happening with your job postings today.</div>
 
-      {/* Stats Row */}
       <div className="admin-stats">
         <div className="astat-card">
           <div className="astat-icon"><i className="fa-solid fa-briefcase" /></div>
           <div>
             <div className="astat-val">{totalPostings}</div>
             <div className="astat-label">Total Postings</div>
-            <div className="astat-delta up"><i className="fa-solid fa-arrow-trend-up me-1" />Active listings</div>
+            <div className="astat-delta up"><i className="fa-solid fa-arrow-trend-up me-1" />Company listings</div>
           </div>
         </div>
         <div className="astat-card">
@@ -123,7 +106,6 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Quick Create Banner */}
       <div className="quick-banner">
         <div>
           <h3>Quick Create Job</h3>
@@ -134,9 +116,7 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* 2-col grid */}
       <div className="admin-grid">
-        {/* Latest Applicants */}
         <div className="a-card">
           <div className="a-card-header">
             <div className="a-card-title">Latest Applicants</div>
@@ -160,13 +140,13 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {latestApps.map(app => {
-                    const job = jobsById[app.jobId];
+                  {latestApps.map((app) => {
+                    const job = jobsById[String(app.jobId)];
                     return (
                       <tr key={app.id}>
                         <td>
                           <div className="cand-row">
-                            <div className="cand-avatar">{getInitials(app.fullName || "?")}</div>
+                            <div className="cand-avatar">{initials(app.fullName || "?")}</div>
                             <div>
                               <div className="cand-name">{app.fullName || "Unknown"}</div>
                               <div className="cand-email">{app.email}</div>
@@ -174,12 +154,12 @@ export default function AdminDashboard() {
                           </div>
                         </td>
                         <td style={{ color: "#334155", fontWeight: 500 }}>{job?.title || "—"}</td>
-                        <td style={{ color: "#64748b", whiteSpace: "nowrap" }}>{fmt(app.appliedAt)}</td>
-                        <td><span className={"a-badge " + getBadgeClass(app.status)}>{app.status}</span></td>
+                        <td style={{ color: "#64748b", whiteSpace: "nowrap" }}>{formatDate(app.appliedAt)}</td>
+                        <td><span className={`a-badge ${getStatusMeta(app.status).badge}`}>{app.status}</span></td>
                         <td>
                           <button
                             className="a-btn-link"
-                            onClick={() => navigate("/admin/applicants")}
+                            onClick={() => navigate(`/admin/applicants?id=${app.id}`)}
                           >
                             View →
                           </button>
@@ -193,7 +173,6 @@ export default function AdminDashboard() {
           )}
         </div>
 
-        {/* Recent Activity */}
         <div className="a-card">
           <div className="a-card-header">
             <div className="a-card-title">Recent Activity</div>
@@ -205,18 +184,18 @@ export default function AdminDashboard() {
               recentActivity.map((item, i) => {
                 const colors = ["blue", "green", "orange", "purple", "blue", "green"];
                 return (
-                  <div className="activity-item" key={i}>
-                    <div className={"activity-dot " + colors[i % colors.length]} />
+                  <div className="activity-item" key={item.app.id}>
+                    <div className={`activity-dot ${colors[i % colors.length]}`} />
                     <div>
                       <div className="activity-text">
                         New application for{" "}
-                        <a href="/admin/applicants">{item.job?.title || "a job"}</a>
+                        <Link to={`/admin/applicants?id=${item.app.id}`}>{item.job?.title || "a job"}</Link>
                       </div>
                       <div className="activity-time">{item.time}</div>
                       {item.app.fullName && (
                         <div className="activity-candidate">
                           <div className="cand-avatar" style={{ width: 24, height: 24, fontSize: "0.65rem" }}>
-                            {getInitials(item.app.fullName)}
+                            {initials(item.app.fullName)}
                           </div>
                           {item.app.fullName}
                         </div>

@@ -2,10 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import CandidateLayout from "./CandidateLayout";
 import { api } from "../../services/hirehubApi";
-
-function getInitials(name = "") {
-  return name.trim().split(" ").slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("");
-}
+import { initials } from "../../utils";
 
 function EditProfile() {
   const [user, setUser] = useState(null);
@@ -151,11 +148,10 @@ function EditProfile() {
       {msg.text && <div className={msg.type === "ok" ? "alert-ok" : "alert-err"}>{msg.text}</div>}
 
       <form onSubmit={handleSave}>
-        {/*  Photo  */}
         <div className="card">
           <h2>Profile Photo</h2>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div className="avatar lg">{form.avatar ? <img src={form.avatar} alt="avatar" /> : getInitials(form.fullName)}</div>
+            <div className="avatar lg">{form.avatar ? <img src={form.avatar} alt="avatar" /> : initials(form.fullName)}</div>
             <div>
               <button type="button" className="btn-out" onClick={() => photoRef.current.click()}>Upload photo</button>
               {form.avatar && <button type="button" className="btn-link red ms-2" onClick={() => set("avatar", null)}>Remove</button>}
@@ -165,7 +161,6 @@ function EditProfile() {
           </div>
         </div>
 
-        {/*  Personal Info  */}
         <div className="card">
           <h2>Personal Information</h2>
           <div className="row g-3">
@@ -197,7 +192,6 @@ function EditProfile() {
           </div>
         </div>
 
-        {/*  Skills  */}
         <div className="card">
           <h2>Skills</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
@@ -212,7 +206,6 @@ function EditProfile() {
           </div>
         </div>
 
-        {/* Experience */}
         <div className="card">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h2 className="mb-0">Experience</h2>
@@ -236,7 +229,6 @@ function EditProfile() {
           <button type="button" className="btn-out w-100" onClick={openAddExp}>+ Add experience</button>
         </div>
 
-        {/*  Education  */}
         <div className="card">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h2 className="mb-0">Education</h2>
@@ -259,7 +251,6 @@ function EditProfile() {
           <button type="button" className="btn-out w-100" onClick={openAddEdu}>+ Add education</button>
         </div>
 
-        {/*  Resume */}
         <div className="card">
           <h2>Resume</h2>
           <div
@@ -286,7 +277,6 @@ function EditProfile() {
           )}
         </div>
 
-        {/*  Links */}
         <div className="card">
           <h2>Social Links</h2>
           <div className="d-flex flex-column gap-3">
@@ -305,14 +295,12 @@ function EditProfile() {
           </div>
         </div>
 
-        {/*Save bar */}
         <div className="d-flex justify-content-end gap-2">
           <button type="button" className="btn-out" onClick={() => { setForm(user); setMsg({ type: "", text: "" }); }}>Cancel</button>
           <button type="submit" className="btn-blue" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
         </div>
       </form>
 
-      {/* Experience Modal */}
       {expModal && expItem && (
         <div className="backdrop">
           <div className="modal" style={{ maxWidth: 520 }}>
@@ -346,7 +334,6 @@ function EditProfile() {
         </div>
       )}
 
-      {/* Education Modal */}
       {eduModal && eduItem && (
         <div className="backdrop">
           <div className="modal" style={{ maxWidth: 480 }}>

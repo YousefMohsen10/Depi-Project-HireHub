@@ -36,11 +36,13 @@ export default function LoginPage() {
         name: data.profile?.fullName || data.user.user_metadata?.full_name || email,
         email,
         role: userRole,
+        companyName: data.profile?.companyName || data.user.user_metadata?.company_name || "",
+        companyId: data.profile?.companyId || null,
       });
       const returnTo = location.state?.from;
       navigate(returnTo
         ? `${returnTo.pathname}${returnTo.search || ""}${returnTo.hash || ""}`
-        : role === "employer" ? "/admin/dashboard" : "/profile");
+        : userRole === "employer" ? "/admin/dashboard" : "/profile");
 
     } catch (error) {
       setError(error.message === "Invalid login credentials"

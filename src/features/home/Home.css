@@ -1,4 +1,3 @@
-/* ---------- Hero ---------- */
 .hero {
   background: linear-gradient(180deg, var(--hh-bg) 0%, #fff 100%);
   padding: 72px 0 48px;
@@ -80,7 +79,6 @@
   color: var(--hh-primary);
 }
 
-/* ---------- Stats ---------- */
 .stats-section {
   padding: 8px 0 24px;
 }
@@ -116,7 +114,6 @@
   font-size: 0.9rem;
 }
 
-/* ---------- Generic sections ---------- */
 .home-section {
   padding: 64px 0;
 }
@@ -124,7 +121,6 @@
   background: var(--hh-bg);
 }
 
-/* ---------- Categories ---------- */
 .category-card,
 .company-card {
   display: flex;
@@ -159,7 +155,6 @@
   font-size: 0.875rem;
 }
 
-/* ---------- Job card ---------- */
 .job-card {
   height: 100%;
   background: var(--hh-card);
@@ -248,7 +243,6 @@
   border-color: var(--hh-primary);
 }
 
-/* ---------- How it works ---------- */
 .step-card {
   position: relative;
   height: 100%;
@@ -266,7 +260,6 @@
   color: var(--hh-border);
 }
 
-/* ---------- CTA ---------- */
 .cta-banner {
   display: flex;
   align-items: center;
@@ -288,7 +281,6 @@
   color: var(--hh-primary-dark) !important;
 }
 
-/* ---------- Mobile ---------- */
 @media (max-width: 767.98px) {
   .hero {
     padding: 48px 0 32px;

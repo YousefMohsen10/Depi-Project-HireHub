@@ -2,7 +2,6 @@ import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
-// shared layout: every page renders inside <Outlet />
 function Layout() {
   return (
     <>
