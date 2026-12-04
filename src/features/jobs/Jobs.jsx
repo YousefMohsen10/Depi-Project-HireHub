@@ -1,22 +1,16 @@
+
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { api } from "../../services/hirehubApi";
 import useSavedJobs from "./useSavedJobs";
 import JobCard from "./JobCard";
-import { isActiveJob, normalizeCategory } from "../../utils";
+import { isActiveJob } from "../../utils";
 import "./Jobs.css";
 
 export default function Jobs() {
-  const [params] = useSearchParams();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { isSaved, toggleSaved, error: savedError } = useSavedJobs();
-
-  const keyword = (params.get("keyword") || "").toLowerCase();
-  const category = params.get("category") || "";
-  const locationFilter = (params.get("location") || "").toLowerCase();
-  const company = (params.get("company") || "").toLowerCase();
 
   useEffect(() => {
     api.getJobs()
@@ -25,36 +19,40 @@ export default function Jobs() {
       .finally(() => setLoading(false));
   }, []);
 
-  const visibleJobs = jobs.filter((job) => {
-    const text = `${job.title} ${job.company} ${job.description || ""}`.toLowerCase();
-    return (
-      (!keyword || text.includes(keyword)) &&
-      (!category || normalizeCategory(job.category) === normalizeCategory(category)) &&
-      (!locationFilter || String(job.location || "").toLowerCase().includes(locationFilter)) &&
-      (!company || String(job.company || "").toLowerCase() === company)
-    );
-  });
-
   return (
     <div className="jobs-page">
       <div className="container py-5">
         <header className="mb-4">
           <h1 className="h2 fw-bold">Available opportunities</h1>
-          <p className="text-muted">Explore open roles from companies hiring now.</p>
+          <p className="text-muted">
+            Explore open roles from companies hiring now.
+          </p>
         </header>
 
         <h2 className="h5 fw-bold mb-3">
-          {loading ? "Loading jobs…" : `${visibleJobs.length} jobs available`}
+          {loading ? "Loading jobs…" : `${jobs.length} jobs available`}
         </h2>
-        {(error || savedError) && <div className="alert alert-warning">{error || savedError}</div>}
-        {!loading && !error && visibleJobs.length === 0 && (
-          <div className="text-center text-muted py-5">No jobs are available right now.</div>
+
+        {(error || savedError) && (
+          <div className="alert alert-warning">
+            {error || savedError}
+          </div>
+        )}
+
+        {!loading && !error && jobs.length === 0 && (
+          <div className="text-center text-muted py-5">
+            No jobs are available right now.
+          </div>
         )}
 
         <div className="row g-4">
-          {visibleJobs.map((job) => (
+          {jobs.map((job) => (
             <div key={job.id} className="col-12 col-md-6 col-lg-4">
-              <JobCard job={job} saved={isSaved(job.id)} onToggleSave={toggleSaved} />
+              <JobCard
+                job={job}
+                saved={isSaved(job.id)}
+                onToggleSave={toggleSaved}
+              />
             </div>
           ))}
         </div>
